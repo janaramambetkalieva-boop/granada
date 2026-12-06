@@ -1,0 +1,6 @@
+{
+  "name": "Granada Luxury Okurcalar — Alanya",
+  "description": "Official-style 5-star Mediterranean resort portal for Granada Luxury Okurcalar in Alanya, Turkey with online room booking, trilingual support (RU/EN/DE), interactive Google Map with nearby POIs, live weather, and guest reviews.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
