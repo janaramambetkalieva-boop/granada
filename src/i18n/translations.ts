@@ -174,6 +174,18 @@ export interface TranslationSchema {
     sendViaWhatsapp: string;
     close: string;
     validationMsg: string;
+    payOnline: string;
+    redirecting: string;
+    testCardNote: string;
+    verifying: string;
+    paidTitle: string;
+    paidBody: string;
+    amountPaid: string;
+    emailSent: string;
+    emailNotSent: string;
+    paymentCancelled: string;
+    paymentFailed: string;
+    networkError: string;
   };
   whatsapp: {
     buttonLabel: string;
@@ -373,6 +385,18 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendViaWhatsapp: 'Открыть бронь в WhatsApp',
       close: 'Закрыть',
       validationMsg: 'Проверьте корректность дат выезда, имени и email адреса.',
+      payOnline: 'Забронировать и оплатить онлайн',
+      redirecting: 'Открываем страницу оплаты…',
+      testCardNote: 'Тестовый режим Stripe: карта 4242 4242 4242 4242, любая будущая дата и любой CVC.',
+      verifying: 'Проверяем оплату…',
+      paidTitle: 'Оплата прошла, бронь подтверждена',
+      paidBody: 'Спасибо! Ваше бронирование сохранено. Ждём вас в Granada Luxury Okurcalar.',
+      amountPaid: 'Оплачено',
+      emailSent: 'Письмо с подтверждением отправлено на',
+      emailNotSent: 'Письмо с подтверждением отправить не удалось, но бронь оплачена и сохранена.',
+      paymentCancelled: 'Оплата отменена. Вы можете попробовать снова.',
+      paymentFailed: 'Не удалось подтвердить оплату. Свяжитесь с нами в WhatsApp.',
+      networkError: 'Ошибка соединения. Попробуйте ещё раз.',
     },
     whatsapp: {
       buttonLabel: 'WhatsApp Консьерж',
@@ -570,6 +594,18 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendViaWhatsapp: 'Send Summary to WhatsApp',
       close: 'Done',
       validationMsg: 'Please enter valid check-out dates, your full name, and a valid email address.',
+      payOnline: 'Book & Pay Online',
+      redirecting: 'Opening the payment page…',
+      testCardNote: 'Stripe test mode: card 4242 4242 4242 4242, any future date and any CVC.',
+      verifying: 'Verifying your payment…',
+      paidTitle: 'Payment received, reservation confirmed',
+      paidBody: 'Thank you! Your reservation has been saved. We look forward to welcoming you at Granada Luxury Okurcalar.',
+      amountPaid: 'Paid',
+      emailSent: 'A confirmation e-mail has been sent to',
+      emailNotSent: 'We could not send the confirmation e-mail, but your reservation is paid and saved.',
+      paymentCancelled: 'Payment cancelled. You can try again.',
+      paymentFailed: 'We could not verify the payment. Please contact us on WhatsApp.',
+      networkError: 'Connection error. Please try again.',
     },
     whatsapp: {
       buttonLabel: 'WhatsApp Concierge',
@@ -767,6 +803,18 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendViaWhatsapp: 'Per WhatsApp senden',
       close: 'Schließen',
       validationMsg: 'Bitte prüfen Sie Abreisedatum, vollständigen Namen und E-Mail-Adresse.',
+      payOnline: 'Buchen & online bezahlen',
+      redirecting: 'Zahlungsseite wird geöffnet…',
+      testCardNote: 'Stripe-Testmodus: Karte 4242 4242 4242 4242, beliebiges zukünftiges Datum und beliebige CVC.',
+      verifying: 'Zahlung wird geprüft…',
+      paidTitle: 'Zahlung erhalten, Reservierung bestätigt',
+      paidBody: 'Vielen Dank! Ihre Reservierung wurde gespeichert. Wir freuen uns auf Sie im Granada Luxury Okurcalar.',
+      amountPaid: 'Bezahlt',
+      emailSent: 'Eine Bestätigungs-E-Mail wurde gesendet an',
+      emailNotSent: 'Die Bestätigungs-E-Mail konnte nicht gesendet werden, Ihre Reservierung ist aber bezahlt und gespeichert.',
+      paymentCancelled: 'Zahlung abgebrochen. Sie können es erneut versuchen.',
+      paymentFailed: 'Die Zahlung konnte nicht bestätigt werden. Bitte kontaktieren Sie uns per WhatsApp.',
+      networkError: 'Verbindungsfehler. Bitte erneut versuchen.',
     },
     whatsapp: {
       buttonLabel: 'WhatsApp Concierge',
@@ -964,6 +1012,18 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendViaWhatsapp: 'Özeti WhatsApp ile Gönder',
       close: 'Kapat',
       validationMsg: 'Lütfen geçerli çıkış tarihi, ad soyad ve e-posta adresi girin.',
+      payOnline: 'Rezervasyon Yap ve Online Öde',
+      redirecting: 'Ödeme sayfası açılıyor…',
+      testCardNote: 'Stripe test modu: 4242 4242 4242 4242 kartı, ileri bir tarih ve herhangi bir CVC.',
+      verifying: 'Ödemeniz kontrol ediliyor…',
+      paidTitle: 'Ödeme alındı, rezervasyon onaylandı',
+      paidBody: 'Teşekkür ederiz! Rezervasyonunuz kaydedildi. Sizi Granada Luxury Okurcalar’da ağırlamayı sabırsızlıkla bekliyoruz.',
+      amountPaid: 'Ödenen',
+      emailSent: 'Onay e-postası gönderildi:',
+      emailNotSent: 'Onay e-postası gönderilemedi, ancak rezervasyonunuz ödendi ve kaydedildi.',
+      paymentCancelled: 'Ödeme iptal edildi. Tekrar deneyebilirsiniz.',
+      paymentFailed: 'Ödeme doğrulanamadı. Lütfen WhatsApp’tan bize ulaşın.',
+      networkError: 'Bağlantı hatası. Lütfen tekrar deneyin.',
     },
     whatsapp: {
       buttonLabel: 'WhatsApp Destek',

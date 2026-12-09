@@ -44,8 +44,26 @@ export default function App() {
   // Booking modal state
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [modalRoomId, setModalRoomId] = useState<string>(ROOM_TYPES[0].id);
+  const [paymentReturn, setPaymentReturn] = useState<{
+    sessionId: string | null;
+    cancelled: boolean;
+  } | null>(null);
 
   const t = TRANSLATIONS[locale];
+
+  // Back from Stripe Checkout (?payment=success&session_id=... or ?payment=cancelled):
+  // open the booking window with the result and clean the address bar.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('payment');
+    if (payment !== 'success' && payment !== 'cancelled') return;
+    setPaymentReturn({
+      sessionId: payment === 'success' ? params.get('session_id') : null,
+      cancelled: payment === 'cancelled',
+    });
+    setBookingModalOpen(true);
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -74,6 +92,7 @@ export default function App() {
 
   const openBookingForRoom = (roomId?: string) => {
     setModalRoomId(roomId || quickRoomId || ROOM_TYPES[0].id);
+    setPaymentReturn(null);
     setBookingModalOpen(true);
   };
 
@@ -544,7 +563,10 @@ export default function App() {
         {/* Online Room Booking Modal */}
         <BookingModal
           isOpen={bookingModalOpen}
-          onClose={() => setBookingModalOpen(false)}
+          onClose={() => {
+            setBookingModalOpen(false);
+            setPaymentReturn(null);
+          }}
           locale={locale}
           t={t.bookingModal}
           initialRoomId={modalRoomId}
@@ -552,6 +574,8 @@ export default function App() {
           initialCheckOut={quickCheckOut}
           initialAdults={quickAdults}
           initialChildren={quickChildren}
+          returnSessionId={paymentReturn?.sessionId ?? null}
+          returnCancelled={paymentReturn?.cancelled ?? false}
         />
       </div>
     </APIProvider>

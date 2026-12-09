@@ -1,5 +1,5 @@
 import {FormEvent, useEffect, useState} from 'react';
-import {CheckCircle2, MessageCircle, X} from 'lucide-react';
+import {CheckCircle2, CreditCard, Loader2, Mail, MessageCircle, X} from 'lucide-react';
 import {HOTEL_INFO, Locale, ROOM_TYPES} from '../data/hotelData';
 import {TranslationSchema} from '../i18n/translations';
 
@@ -13,6 +13,17 @@ interface BookingModalProps {
   initialCheckOut?: string;
   initialAdults?: number;
   initialChildren?: number;
+  /** Stripe Checkout session id after returning from a successful payment. */
+  returnSessionId?: string | null;
+  /** True after the guest cancelled on the Stripe payment page. */
+  returnCancelled?: boolean;
+}
+
+interface PaidInfo {
+  reference: string;
+  amountEur: number | null;
+  email: string;
+  emailStatus: string | null;
 }
 
 function defaultDateOffset(days: number): string {
@@ -31,6 +42,8 @@ export function BookingModal({
   initialCheckOut,
   initialAdults,
   initialChildren,
+  returnSessionId,
+  returnCancelled,
 }: BookingModalProps) {
   const [roomId, setRoomId] = useState(initialRoomId || ROOM_TYPES[0].id);
   const [checkIn, setCheckIn] = useState(initialCheckIn || defaultDateOffset(14));
@@ -44,19 +57,60 @@ export function BookingModal({
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
+  const [paid, setPaid] = useState<PaidInfo | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const confirmedRef = paid?.reference ?? null;
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !returnSessionId) {
       if (initialRoomId) setRoomId(initialRoomId);
       if (initialCheckIn) setCheckIn(initialCheckIn);
       if (initialCheckOut) setCheckOut(initialCheckOut);
       if (typeof initialAdults === 'number') setAdults(initialAdults);
       if (typeof initialChildren === 'number') setChildren(initialChildren);
-      setErrorMsg(null);
-      setConfirmedRef(null);
+      setErrorMsg(returnCancelled ? t.paymentCancelled : null);
+      setPaid(null);
+      setSubmitting(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialRoomId, initialCheckIn, initialCheckOut, initialAdults, initialChildren]);
+
+  // Back from Stripe: verify the payment on the server (this also saves the
+  // reservation as paid and sends the confirmation e-mail).
+  useEffect(() => {
+    if (!isOpen || !returnSessionId) return;
+    let active = true;
+    setVerifying(true);
+    setErrorMsg(null);
+    setPaid(null);
+    fetch(`/api/checkout-status?session_id=${encodeURIComponent(returnSessionId)}`)
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!active) return;
+        if (!res.ok || !data.paid) {
+          setErrorMsg(t.paymentFailed);
+          return;
+        }
+        if (data.roomId) setRoomId(data.roomId);
+        if (data.checkIn) setCheckIn(data.checkIn);
+        if (data.checkOut) setCheckOut(data.checkOut);
+        if (data.fullName) setFullName(data.fullName);
+        if (data.email) setEmail(data.email);
+        setPaid({
+          reference: data.reference || '',
+          amountEur: typeof data.amountEur === 'number' ? data.amountEur : null,
+          email: data.email || '',
+          emailStatus: data.emailStatus ?? null,
+        });
+      })
+      .catch(() => active && setErrorMsg(t.networkError))
+      .finally(() => active && setVerifying(false));
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, returnSessionId]);
 
   if (!isOpen) return null;
 
@@ -70,16 +124,47 @@ export function BookingModal({
   const extrasSubtotal = (includeTransfer ? 95 : 0) + (includeGazebo ? 120 : 0);
   const totalEur = roomSubtotal + extrasSubtotal;
 
-  const handleSubmit = (e: FormEvent) => {
+  const paidTotal = paid?.amountEur ?? totalEur;
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
     if (nights <= 0 || !fullName.trim() || !emailValid) {
       setErrorMsg(t.validationMsg);
       return;
     }
     setErrorMsg(null);
-    const refCode = `GRN-${Math.floor(100000 + Math.random() * 900000)}`;
-    setConfirmedRef(refCode);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          roomId,
+          checkIn,
+          checkOut,
+          adults,
+          children,
+          transfer: includeTransfer,
+          gazebo: includeGazebo,
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          notes: notes.trim(),
+          lang: locale,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.url === 'string') {
+        window.location.href = data.url; // Stripe Checkout
+        return;
+      }
+      setErrorMsg(typeof data.error === 'string' ? data.error : t.networkError);
+    } catch {
+      setErrorMsg(t.networkError);
+    }
+    setSubmitting(false);
   };
 
   const whatsappSummary = encodeURIComponent(
@@ -88,7 +173,7 @@ export function BookingModal({
       `Dates: ${checkIn} -> ${checkOut} (${nights} nights)\n` +
       `Guests: ${adults} adults, ${children} children\n` +
       `Guest: ${fullName} (${phone || email})\n` +
-      `Estimated Total: €${totalEur}`
+      (paid ? `Paid online: €${paidTotal}` : `Estimated Total: €${totalEur}`)
   );
 
   return (
@@ -116,27 +201,42 @@ export function BookingModal({
           </button>
         </div>
 
-        {confirmedRef ? (
+        {verifying ? (
+          <div className="p-12 flex flex-col items-center gap-3 text-sm text-[#4E5A63]">
+            <Loader2 className="w-7 h-7 animate-spin text-[#0E5A64]" aria-hidden="true" />
+            <span>{t.verifying}</span>
+          </div>
+        ) : confirmedRef ? (
           <div className="p-8 text-center space-y-5">
             <div className="w-12 h-12 rounded-full bg-[#0E5A64]/10 text-[#0E5A64] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div>
-              <h3 className="text-2xl font-semibold text-[#111C24]">{t.confirmedTitle}</h3>
+              <h3 className="text-2xl font-semibold text-[#111C24]">{t.paidTitle}</h3>
               <p className="text-sm text-[#4E5A63] mt-2 tabular-nums">
                 {t.confirmedRef}: <strong className="text-[#111C24]">{confirmedRef}</strong>
               </p>
             </div>
             <p className="text-sm text-[#4E5A63] max-w-lg mx-auto leading-relaxed">
-              {t.confirmedBody}
+              {t.paidBody}
             </p>
             <div className="bg-white border border-stone-200 rounded-xl p-4 max-w-md mx-auto text-left text-sm space-y-1.5 tabular-nums">
               <div className="font-semibold text-[#111C24]">{selectedRoom.name[locale]}</div>
               <div className="text-[#4E5A63]">
                 {checkIn} — {checkOut} ({nights} {t.nights})
               </div>
-              <div className="text-[#0E5A64] font-semibold">€{totalEur.toLocaleString()}</div>
+              <div className="text-[#0E5A64] font-semibold">
+                {t.amountPaid}: €{paidTotal.toLocaleString()}
+              </div>
             </div>
+            {paid && (paid.emailStatus === 'sent' || paid.emailStatus === 'already_sent') ? (
+              <p className="text-xs text-[#0E5A64] font-medium">
+                <Mail className="w-3.5 h-3.5 inline -mt-0.5 mr-1" aria-hidden="true" />
+                {t.emailSent} <strong>{paid.email}</strong>
+              </p>
+            ) : (
+              <p className="text-xs text-amber-800">{t.emailNotSent}</p>
+            )}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <a
                 href={`https://wa.me/${HOTEL_INFO.whatsappDigits}?text=${whatsappSummary}`}
@@ -318,10 +418,24 @@ export function BookingModal({
 
             <button
               type="submit"
-              className="w-full py-3.5 px-6 text-sm font-semibold text-white bg-[#B08D57] hover:bg-[#967645] rounded-xl transition-colors cursor-pointer"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 text-sm font-semibold text-white bg-[#B08D57] hover:bg-[#967645] disabled:opacity-70 disabled:cursor-wait rounded-xl transition-colors cursor-pointer tabular-nums"
             >
-              {t.confirmBooking}
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>{t.redirecting}</span>
+                </>
+              ) : (
+                <>
+                  <CreditCard className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    {t.payOnline} — €{totalEur.toLocaleString()}
+                  </span>
+                </>
+              )}
             </button>
+            <p className="text-[11px] text-center text-[#4E5A63]">{t.testCardNote}</p>
           </form>
         )}
       </div>
