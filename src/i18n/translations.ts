@@ -187,6 +187,8 @@ export interface TranslationSchema {
     paymentFailed: string;
     networkError: string;
   };
+  /** Messages of the scrolling ticker under the header. */
+  ticker: string[];
   whatsapp: {
     buttonLabel: string;
     prefillMessage: string;
@@ -398,6 +400,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       paymentFailed: 'Не удалось подтвердить оплату. Свяжитесь с нами в WhatsApp.',
       networkError: 'Ошибка соединения. Попробуйте ещё раз.',
     },
+    ticker: [
+      'Ultra All-Inclusive 24/7',
+      'Собственный пирс 6 500 м² на Средиземном море',
+      'Онлайн-бронирование с мгновенным подтверждением',
+      'VIP-трансфер из аэропорта Аланьи и Антальи',
+      'Детский клуб, аквапарк и анимация каждый день',
+      'Заезд с 14:00 · Выезд до 12:00',
+    ],
     whatsapp: {
       buttonLabel: 'WhatsApp Консьерж',
       prefillMessage: 'Здравствуйте! Интересует бронирование в Granada Luxury Okurcalar (Аланья).',
@@ -607,6 +617,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       paymentFailed: 'We could not verify the payment. Please contact us on WhatsApp.',
       networkError: 'Connection error. Please try again.',
     },
+    ticker: [
+      'Ultra All-Inclusive 24/7',
+      'Private 6,500 m² Mediterranean pier',
+      'Book online with instant confirmation',
+      'VIP transfers from Alanya and Antalya airports',
+      'Kids club, aqua park and daily entertainment',
+      'Check-in from 14:00 · Check-out by 12:00',
+    ],
     whatsapp: {
       buttonLabel: 'WhatsApp Concierge',
       prefillMessage: 'Hello! I would like to inquire about a stay at Granada Luxury Okurcalar in Alanya.',
@@ -816,6 +834,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       paymentFailed: 'Die Zahlung konnte nicht bestätigt werden. Bitte kontaktieren Sie uns per WhatsApp.',
       networkError: 'Verbindungsfehler. Bitte erneut versuchen.',
     },
+    ticker: [
+      'Ultra All-Inclusive rund um die Uhr',
+      'Eigener 6.500 m² großer Steg am Mittelmeer',
+      'Online buchen mit sofortiger Bestätigung',
+      'VIP-Transfer von den Flughäfen Alanya und Antalya',
+      'Kinderclub, Aquapark und tägliche Animation',
+      'Check-in ab 14:00 · Check-out bis 12:00',
+    ],
     whatsapp: {
       buttonLabel: 'WhatsApp Concierge',
       prefillMessage: 'Hallo! Ich interessiere mich für eine Buchung im Granada Luxury Okurcalar in Alanya.',
@@ -1025,6 +1051,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       paymentFailed: 'Ödeme doğrulanamadı. Lütfen WhatsApp’tan bize ulaşın.',
       networkError: 'Bağlantı hatası. Lütfen tekrar deneyin.',
     },
+    ticker: [
+      '7/24 Ultra Her Şey Dahil',
+      'Akdeniz’de 6.500 m² özel iskele',
+      'Anında onaylı online rezervasyon',
+      'Alanya ve Antalya havalimanlarından VIP transfer',
+      'Çocuk kulübü, aquapark ve her gün animasyon',
+      'Giriş 14:00’ten itibaren · Çıkış 12:00’ye kadar',
+    ],
     whatsapp: {
       buttonLabel: 'WhatsApp Destek',
       prefillMessage: 'Merhaba! Granada Luxury Okurcalar (Alanya) rezervasyonu hakkında bilgi almak istiyorum.',

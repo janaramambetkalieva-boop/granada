@@ -21,9 +21,31 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Scrolling ticker: the list is rendered twice and moved by half its width,
+   so the loop is seamless. Hover pauses it. */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  animation: ticker-scroll 45s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .ticker-track {
+    animation: none !important;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

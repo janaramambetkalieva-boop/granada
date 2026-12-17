@@ -8,6 +8,7 @@ import {ResortMapSection} from './components/ResortMapSection';
 import {ReviewsSection} from './components/ReviewsSection';
 import {RoomsSection} from './components/RoomsSection';
 import {ServicesSection} from './components/ServicesSection';
+import {Ticker} from './components/Ticker';
 import {WeatherWidget} from './components/WeatherWidget';
 import {HOTEL_INFO, Locale, PageRoute, RESORT_IMAGES, ROOM_TYPES} from './data/hotelData';
 import {TRANSLATIONS} from './i18n/translations';
@@ -223,6 +224,7 @@ export default function App() {
         </header>
 
         <main className="flex-1">
+          <Ticker items={t.ticker} />
           {/* Language & Coastal Utility Ribbon (above the fold, outside header contract) */}
           <div className="bg-[#111C24] text-stone-200 border-b border-white/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs">
